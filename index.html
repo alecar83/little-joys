@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Little joys</title>
+<title>Mari's little joys</title>
 <meta name="claude:search" content="A sweet pastel gratitude journal app for the phone. You write down the good things of the day, which drop into a jar, and keep a list of kind intentions for yourself. Pink and plum colours, rounded cards, a jar illustration that fills up, a diary by day. Also known as a gratitude journal, good-things jar or five-minute journal.">
 <meta name="theme-color" content="#ffe4ea">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38,7 +38,7 @@ header h1{font-size:34px;flex:1}
 #jar:active{transform:scale(.97) rotate(-2deg)}
 .count{text-align:center;font-weight:700;color:var(--soft);margin:0}
 .count b{font-family:"Baloo 2";font-size:22px;color:var(--acc)}
-.bubble{background:var(--card);border-radius:22px;padding:14px 16px;margin:10px 0 0;box-shadow:0 3px 0 var(--line);position:relative}
+.bubble{background:var(--card);border-radius:22px;padding:14px 16px;margin:12px 0 0;box-shadow:0 3px 0 var(--line);position:relative;border-left:6px solid var(--sup);font-size:17px}
 .bubble small{display:block;color:var(--soft);font-weight:700}
 .card{background:var(--card);border-radius:24px;padding:16px;margin:14px 0;box-shadow:0 3px 0 var(--line)}
 .card h2{font-size:24px;margin-bottom:8px}
@@ -108,14 +108,14 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
 <body>
 <div class="app">
   <header>
-    <h1 id="title">Little joys</h1>
+    <h1 id="title">Mari's little joys</h1>
     <button class="icon-btn" id="openSettings" aria-label="Settings and backup"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </header>
   <p class="date" id="today"></p>
 
   <section class="view" id="v-oggi">
     <div class="hero">
-      <svg id="jar" viewBox="0 0 200 240" role="button" tabindex="0" aria-label="The jar of good things: tap to pick out a memory"></svg>
+      <svg id="jar" viewBox="0 0 200 240" role="button" tabindex="0" aria-label="The jar of little joys: tap to pick out a memory"></svg>
     </div>
     <p class="count" id="count"></p>
     <div id="memory" aria-live="polite"></div>
@@ -245,26 +245,26 @@ function renderPending() { $("pending").innerHTML = pending.map(id => `<div clas
 
 /* ---- Barattolo ---- */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
-const SLOTS = (() => { const r = rng(7), out = []; for (let row = 0; row < 14; row++) for (let i = 0; i < 6; i++) { const y = 212 - row*10.5 - r()*3, w = 64; out.push([100 - w + (i + .25 + (row % 2) * .5) * (2*w/6) + (r()-.5)*10, y, r()]); } return out; })();
+const SLOTS = (() => { const r = rng(11), out = []; for (let row = 0; row < 9; row++) for (let i = 0; i < 5; i++) { const y = 210 - row*14.5 - r()*3; out.push([100 - 60 + (i + .3 + (row % 2) * .4) * 24 + (r()-.5)*6, y, r()]); } return out; })();
+const PAPER = {cuore:"#ffd6de", stella:"#fff0c2", sole:"#ffe2c2", fiore:"#eadcff", foglia:"#d8f2e0", luna:"#dbe8ff"};
 function drawJar(flashLast) {
   const n = S.gioie.length, shown = Math.min(n, SLOTS.length);
   const items = S.gioie.slice(-shown);
-  const dots = items.map((g, i) => { const [x, y, r] = SLOTS[i]; const c = COLORS[g.sticker] || COLORS.cuore; const rot = Math.round((r-.5)*60);
-    const shape = g.sticker === "stella" ? `<path d="M0-7l2 4.5 5 .6-3.7 3.4 1 5L0 4 -4.6 6.5l1-5L-7.3-1.9l5-.6z" fill="${c}"/>` : g.sticker === "cuore" ? `<path d="M0 6S-7 1.8-7-3a3.6 3.6 0 0 1 7-1.6A3.6 3.6 0 0 1 7-3C7 1.8 0 6 0 6z" fill="${c}"/>` : `<circle r="6" fill="${c}"/>`;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"${flashLast && i === shown-1 ? ' class="pop"' : ''}>${shape}</g>`; }).join("");
+  const notes = items.map((g, i) => { const [x, y, r] = SLOTS[i]; const rot = Math.round((r-.5)*50), pid = g.photos?.[0];
+    const inner = pid ? `<rect x="-8.5" y="-5.5" width="17" height="11" rx="1.5" fill="#f3c6d2"/><image data-jpid="${esc(pid)}" x="-8.5" y="-5.5" width="17" height="11" preserveAspectRatio="xMidYMid slice"/>`
+      : `<path d="M-7-3.5h14M-7 0h14M-7 3.5h9" stroke="#4a2340" stroke-opacity=".35" stroke-width="1.3" stroke-linecap="round"/>`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"${flashLast && i === shown-1 ? ' class="pop"' : ''}><rect x="-11" y="-8" width="22" height="16" rx="2.5" fill="${PAPER[g.sticker] || PAPER.cuore}" stroke="#4a2340" stroke-opacity=".18" stroke-width="1"/>${inner}</g>`; }).join("");
   $("jar").innerHTML = `
     <defs><clipPath id="jc"><path d="M42 70 Q30 78 30 100 V206 Q30 226 52 226 H148 Q170 226 170 206 V100 Q170 78 158 70 Z"/></clipPath></defs>
     <ellipse cx="100" cy="230" rx="78" ry="7" fill="#4a234018"/>
     <path d="M42 70 Q30 78 30 100 V206 Q30 226 52 226 H148 Q170 226 170 206 V100 Q170 78 158 70 Z" fill="#ffffff" fill-opacity=".55" stroke="#4a2340" stroke-opacity=".25" stroke-width="3"/>
-    <g clip-path="url(#jc)">${dots}</g>
+    <g clip-path="url(#jc)">${notes}</g>
     <path d="M46 100 Q44 140 48 190" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
     <rect x="48" y="50" width="104" height="22" rx="8" fill="#ff6f87"/>
     <rect x="44" y="40" width="112" height="16" rx="8" fill="#ff8fa2"/>
-    <path d="M60 40 Q70 22 100 26 Q130 22 140 40" fill="none" stroke="#ffd36e" stroke-width="5" stroke-linecap="round"/>
-    <rect x="66" y="128" width="68" height="40" rx="10" fill="#fffafb" stroke="#4a2340" stroke-opacity=".2" stroke-width="2"/>
-    <text x="100" y="146" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="13" fill="#4a2340">good</text>
-    <text x="100" y="161" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="13" fill="#4a2340">things</text>`;
-  $("count").innerHTML = n ? `<b>${n}</b> good ${n === 1 ? "thing" : "things"} in the jar` : "The jar is waiting for its first good thing";
+    <path d="M60 40 Q70 22 100 26 Q130 22 140 40" fill="none" stroke="#ffd36e" stroke-width="5" stroke-linecap="round"/>`;
+  $("jar").querySelectorAll("image[data-jpid]").forEach(async im => { const u = await photoURL(im.dataset.jpid); if (u) im.setAttribute("href", u); });
+  $("count").innerHTML = n ? `<b>${n}</b> little ${n === 1 ? "joy" : "joys"} in the jar` : "The jar is waiting for its first little joy";
 }
 
 /* ---- Oggi ---- */
@@ -292,11 +292,20 @@ function addGioia() {
   drawJar(true); renderToday(); updateBtn();
 }
 function updateBtn() { $("addGioia").disabled = !$("gioiaText").value.trim() && !pending.length; }
+let picked = null;
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+function renderMemory(pop) {
+  const pool = S.gioie.filter(g => g.day !== dayKey());
+  let g = picked && S.gioie.find(x => x.id === picked), label = "Picked from the jar";
+  if (!g) { picked = null; label = "A memory for today"; g = pool.length ? pool[hash(dayKey()) % pool.length] : null; }
+  if (!g) { $("memory").innerHTML = S.gioie.length ? `<div class="bubble"><small>A memory for today</small>From tomorrow, one of your little joys will be waiting for you here.</div>` : ""; return; }
+  $("memory").innerHTML = `<div class="bubble${pop ? " pop" : ""}"><small>${label} · ${esc(fmtDay(g.day))}</small>${esc(g.text)}${photosHTML(g.photos)}</div>`;
+}
 function remember() {
   const pool = S.gioie.filter(g => g.day !== dayKey()), src = pool.length ? pool : S.gioie;
-  if (!src.length) { $("memory").innerHTML = `<div class="bubble pop"><small>The jar is still empty</small>Write your first good thing below.</div>`; return; }
-  const g = src[Math.floor(Math.random() * src.length)];
-  $("memory").innerHTML = `<div class="bubble pop"><small>${esc(fmtDay(g.day))}</small>${esc(g.text)}${photosHTML(g.photos)}</div>`;
+  if (!src.length) { $("memory").innerHTML = `<div class="bubble pop"><small>The jar is still empty</small>Write your first little joy below.</div>`; return; }
+  let g; do { g = src[Math.floor(Math.random() * src.length)]; } while (src.length > 1 && g.id === picked);
+  picked = g.id; renderMemory(true);
 }
 
 /* ---- Diario ---- */
@@ -325,7 +334,7 @@ let undoFn = null, toastT;
 function toast(msg, undo) { $("toastMsg").textContent = msg; undoFn = undo; $("toastUndo").hidden = !undo; $("toast").hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $("toast").hidden = true, 5000); }
 $("toastUndo").onclick = () => { undoFn?.(); $("toast").hidden = true; };
 
-function renderAll() { drawJar(); renderStickers(); renderToday(); renderDiary(); renderWishes(); }
+function renderAll() { drawJar(); renderMemory(); renderStickers(); renderToday(); renderDiary(); renderWishes(); }
 
 /* ---- Eventi ---- */
 document.addEventListener("click", e => {
