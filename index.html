@@ -128,7 +128,8 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
     <div id="memory" aria-live="polite"></div>
 
     <div class="card">
-      <h2 id="prompt">What was good today?</h2>
+      <h2 id="prompt">What made you feel good today?</h2>
+      <p class="hint" style="margin:-4px 0 10px">Something funny the kids did, a kind gesture from a stranger, a lovely thought you had…</p>
       <textarea id="gioiaText" placeholder="Even the tiniest thing…" aria-label="Today's good thing"></textarea>
       <div class="photos" id="pending"></div>
       <div class="stickers" id="stickers" role="group" aria-label="Pick a little doodle"></div>
@@ -416,7 +417,6 @@ try { if ("serviceWorker" in navigator && location.protocol === "https:") naviga
 
 /* ---- Avvio ---- */
 $("today").textContent = fmtLong(dayKey()).replace(/^./, c => c.toUpperCase());
-$("prompt").textContent = PROMPTS[Math.floor(Date.now() / 864e5) % PROMPTS.length];
 $("letter").textContent = DEDICA;
 $("wTitle").textContent = "Per te, " + NOME;
 $("gioiaText").value = S.draft || ""; pending = Array.isArray(S.pending) ? S.pending : []; renderPending();
