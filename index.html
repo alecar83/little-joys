@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little joys</title>
+<meta name="claude:search" content="A sweet pastel gratitude journal app for the phone. You write down the good things of the day, which drop into a jar, and keep a list of kind intentions for yourself. Pink and plum colours, rounded cards, a jar illustration that fills up, a diary by day. Also known as a gratitude journal, good-things jar or five-minute journal.">
+<meta name="theme-color" content="#ffe4ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little joys">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe4ea,#2a1626);--card:light-dark(#fffafb,#3a2135);--ink:light-dark(#4a2340,#fbe7ee);--soft:light-dark(#8a5a7c,#d6aec6);
+--acc:light-dark(#ff6f87,#ff8fa2);--acc-ink:#fff;--sup:light-dark(#ffd36e,#ffcf6b);--line:light-dark(#f6c9d4,#553150);--glass:light-dark(#ffffffb0,#ffffff18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+header h1{font-size:34px;flex:1}
+.date{color:var(--soft);font-weight:600;margin:0 0 4px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 0 var(--line)}
+.icon-btn svg{width:22px;height:22px}
+.hero{display:grid;place-items:center;position:relative;margin:4px 0 8px}
+#jar{width:min(62vw,250px);height:auto;cursor:pointer;transition:transform .25s}
+#jar:active{transform:scale(.97) rotate(-2deg)}
+.count{text-align:center;font-weight:700;color:var(--soft);margin:0}
+.count b{font-family:"Baloo 2";font-size:22px;color:var(--acc)}
+.bubble{background:var(--card);border-radius:22px;padding:14px 16px;margin:10px 0 0;box-shadow:0 3px 0 var(--line);position:relative}
+.bubble small{display:block;color:var(--soft);font-weight:700}
+.card{background:var(--card);border-radius:24px;padding:16px;margin:14px 0;box-shadow:0 3px 0 var(--line)}
+.card h2{font-size:24px;margin-bottom:8px}
+textarea,input[type=text],input[type=search]{width:100%;border:2px solid var(--line);background:transparent;border-radius:16px;padding:12px 14px;font-size:16px;resize:none}
+textarea{min-height:84px}
+textarea:focus,input:focus{border-color:var(--acc);outline:none}
+.stickers{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.stk{width:44px;height:44px;border-radius:14px;border:2px solid transparent;background:var(--bg);display:grid;place-items:center;padding:0}
+.stk[aria-pressed=true]{border-color:var(--acc);background:var(--card)}
+.stk svg{width:26px;height:26px}
+.btn{border:0;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:700;padding:12px 20px;min-height:44px;font-size:16px}
+.btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .grow{flex:1}
+ul{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1.5px dashed var(--line)}
+.item:first-child{border-top:0}
+.item .ic{flex:none;width:28px;height:28px;margin-top:1px}
+.item .tx{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .del{flex:none;border:0;background:none;color:var(--soft);width:44px;height:44px;margin:-8px -10px -8px 0;border-radius:50%}
+.item .del svg{width:18px;height:18px}
+.day h3{font-size:20px;margin:18px 0 4px;color:var(--soft)}
+.empty{color:var(--soft);text-align:center;padding:14px 8px;margin:0}
+.check{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--acc);background:transparent;display:grid;place-items:center;padding:0;margin-top:-2px}
+.check[aria-checked=true]{background:var(--acc)}
+.check svg{width:16px;height:16px;color:#fff}
+.done .tx{text-decoration:line-through;opacity:.6}
+.today-wish{display:flex;gap:12px;align-items:center}
+.today-wish svg{flex:none;width:34px;height:34px}
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:6px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1.5px solid var(--line)}
+nav button{flex:1;max-width:160px;border:0;background:none;border-radius:18px;padding:6px 4px;display:grid;justify-items:center;gap:2px;font-weight:700;font-size:13px;color:var(--soft);min-height:52px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{background:var(--card);color:var(--acc)}
+.view[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:#2a162680;display:grid;align-items:end;justify-items:center;z-index:9;padding:0}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:28px 28px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);max-height:90vh;overflow:auto}
+.sheet h2{font-size:28px;margin-bottom:10px}
+.sheet p{margin:0 0 12px}
+.letter{font-size:17px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:600;z-index:10;max-width:92vw}
+.toast[hidden]{display:none}
+.toast button{border:0;background:none;color:var(--sup);font-weight:800;min-height:40px;padding:0 12px}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hint{font-size:14px;color:var(--soft)}
+.stats{display:flex;gap:10px;margin:6px 0 0}
+.stats div{flex:1;background:var(--bg);border-radius:16px;padding:10px;text-align:center}
+.stats b{display:block;font-family:"Baloo 2";font-size:26px;color:var(--acc);line-height:1.1}
+.stats span{font-size:13px;color:var(--soft);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="title">Little joys</h1>
+    <button class="icon-btn" id="openSettings" aria-label="Settings and backup"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </header>
+  <p class="date" id="today"></p>
+
+  <section class="view" id="v-oggi">
+    <div class="hero">
+      <svg id="jar" viewBox="0 0 200 240" role="button" tabindex="0" aria-label="The jar of good things: tap to pick out a memory"></svg>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="memory" aria-live="polite"></div>
+
+    <div class="card">
+      <h2 id="prompt">What was good today?</h2>
+      <textarea id="gioiaText" placeholder="Even the tiniest thing…" aria-label="Today's good thing"></textarea>
+      <div class="stickers" id="stickers" role="group" aria-label="Pick a little doodle"></div>
+      <div class="row"><span class="grow hint" id="todayHint"></span><button class="btn" id="addGioia">Pop it in the jar</button></div>
+      <ul id="todayList" style="margin-top:8px"></ul>
+    </div>
+
+    <div class="card" id="wishCard"></div>
+  </section>
+
+  <section class="view" id="v-diario" hidden>
+    <div class="card">
+      <h2>Your good things diary</h2>
+      <input type="search" id="search" placeholder="Search your memories…" aria-label="Search the diary">
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="diary"></div>
+  </section>
+
+  <section class="view" id="v-propositi" hidden>
+    <div class="card">
+      <h2>Kind intentions for me</h2>
+      <p class="hint" style="margin:0 0 10px">Whenever you think of something you'd like to do for yourself, jot it down here.</p>
+      <div class="row"><input type="text" id="wishText" class="grow" placeholder="e.g. a slow walk on my own" aria-label="New intention"><button class="btn" id="addWish">Add</button></div>
+    </div>
+    <div class="card"><h2 style="font-size:20px">Whenever I can</h2><ul id="wishList"></ul></div>
+    <div class="card"><h2 style="font-size:20px">Done, well done me!</h2><ul id="doneList"></ul></div>
+  </section>
+</div>
+
+<nav aria-label="Sections">
+  <button data-v="oggi" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</button>
+  <button data-v="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M5 17.5a3 3 0 0 1 3-3h11M9 7.5h6"/></svg>Diary</button>
+  <button data-v="propositi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Intentions</button>
+</nav>
+
+<div class="sheet" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <h2 id="wTitle">Per te, Mari</h2>
+  <p class="letter" id="letter"></p>
+  <button class="btn" id="closeWelcome" style="width:100%">Cominciamo</button>
+</div></div>
+
+<div class="sheet" id="settings" hidden><div role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <h2 id="sTitle">Settings</h2>
+  <h3 style="font-size:20px;margin:6px 0">Add it to your home screen</h3>
+  <p class="hint">iPhone: open this page in Safari, tap Share, then “Add to Home Screen”.<br>Android: in Chrome tap the ⋮ menu, then “Install app” or “Add to Home screen”.</p>
+  <p><button class="btn ghost" id="installBtn" hidden>Install on this phone</button></p>
+  <h3 style="font-size:20px;margin:14px 0 6px">Backup</h3>
+  <p class="hint">Everything stays on this phone only. Save a copy now and then, so nothing is lost if you change phone.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn" id="exportBtn">Save a copy</button><button class="btn ghost" id="copyBtn">Copy as text</button></div>
+  <div class="row"><label class="btn ghost" for="importFile" style="display:inline-grid;place-items:center">Restore from a copy</label><input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>
+  <p class="hint" id="backupMsg" aria-live="polite"></p>
+  <button class="btn" id="closeSettings" style="width:100%;margin-top:8px">Close</button>
+</div></div>
+
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+{
+/* ====== Messaggio di benvenuto (in italiano, mostrato solo la prima volta) ====== */
+const NOME = "Mari";
+const DEDICA = "Cara Mari,\n(qui il messaggio di Ale)\n\nAle";
+/* =============================== */
+
+const KEY = "piccolegioie.v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); };
+const fmtLong = k => fromKey(k).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
+const fmtDay = k => { const t = dayKey(), y = dayKey(new Date(Date.now()-864e5)); if (k===t) return "Today"; if (k===y) return "Yesterday"; const d = fromKey(k); return d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", year: d.getFullYear()!==new Date().getFullYear() ? "numeric" : undefined}); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const STK = {
+  cuore: '<svg viewBox="0 0 24 24"><path fill="#ff6f87" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>',
+  stella: '<svg viewBox="0 0 24 24"><path fill="#ffc94d" d="M12 2.5l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.1l-5.8 3.2 1.2-6.5L2.6 9.3l6.5-.8z"/></svg>',
+  sole: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffb347"/><g stroke="#ffb347" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',
+  fiore: '<svg viewBox="0 0 24 24"><g fill="#c59bff"><circle cx="12" cy="6.5" r="4"/><circle cx="17.2" cy="10.3" r="4"/><circle cx="15.2" cy="16.4" r="4"/><circle cx="8.8" cy="16.4" r="4"/><circle cx="6.8" cy="10.3" r="4"/></g><circle cx="12" cy="12" r="3" fill="#ffd36e"/></svg>',
+  foglia: '<svg viewBox="0 0 24 24"><path fill="#7fcf9a" d="M20 4C9 4 4 9 4 16c0 1.5.4 2.8.9 4 .6-4.5 3.6-8 8.1-10-3.5 2.6-5.6 5.6-6.3 9.2C8 19.7 9.4 20 11 20c7 0 9-7 9-16z"/></svg>',
+  luna: '<svg viewBox="0 0 24 24"><path fill="#8fb8ff" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+};
+const STK_KEYS = Object.keys(STK);
+const COLORS = {cuore:"#ff6f87", stella:"#ffc94d", sole:"#ffb347", fiore:"#c59bff", foglia:"#7fcf9a", luna:"#8fb8ff"};
+
+const PROMPTS = [
+  "What was good today?", "What made you smile today?", "A sweet moment from today?",
+  "What are you grateful for today?", "A little win from today?", "What did the kids do that made you laugh?",
+  "A smell, a taste, a light from today?", "Who made you feel good today?", "What did you do just for you?",
+  "Something that went better than expected?"
+];
+
+let S = {gioie: [], propositi: [], seenWelcome: false, draft: "", sticker: "cuore"};
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) S = Object.assign(S, v); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+load();
+try { navigator.storage?.persist?.(); } catch (e) {}
+
+/* ---- Barattolo ---- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const SLOTS = (() => { const r = rng(7), out = []; for (let row = 0; row < 14; row++) for (let i = 0; i < 6; i++) { const y = 212 - row*10.5 - r()*3, w = 64; out.push([100 - w + (i + .25 + (row % 2) * .5) * (2*w/6) + (r()-.5)*10, y, r()]); } return out; })();
+function drawJar(flashLast) {
+  const n = S.gioie.length, shown = Math.min(n, SLOTS.length);
+  const items = S.gioie.slice(-shown);
+  const dots = items.map((g, i) => { const [x, y, r] = SLOTS[i]; const c = COLORS[g.sticker] || COLORS.cuore; const rot = Math.round((r-.5)*60);
+    const shape = g.sticker === "stella" ? `<path d="M0-7l2 4.5 5 .6-3.7 3.4 1 5L0 4 -4.6 6.5l1-5L-7.3-1.9l5-.6z" fill="${c}"/>` : g.sticker === "cuore" ? `<path d="M0 6S-7 1.8-7-3a3.6 3.6 0 0 1 7-1.6A3.6 3.6 0 0 1 7-3C7 1.8 0 6 0 6z" fill="${c}"/>` : `<circle r="6" fill="${c}"/>`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"${flashLast && i === shown-1 ? ' class="pop"' : ''}>${shape}</g>`; }).join("");
+  $("jar").innerHTML = `
+    <defs><clipPath id="jc"><path d="M42 70 Q30 78 30 100 V206 Q30 226 52 226 H148 Q170 226 170 206 V100 Q170 78 158 70 Z"/></clipPath></defs>
+    <ellipse cx="100" cy="230" rx="78" ry="7" fill="#4a234018"/>
+    <path d="M42 70 Q30 78 30 100 V206 Q30 226 52 226 H148 Q170 226 170 206 V100 Q170 78 158 70 Z" fill="#ffffff" fill-opacity=".55" stroke="#4a2340" stroke-opacity=".25" stroke-width="3"/>
+    <g clip-path="url(#jc)">${dots}</g>
+    <path d="M46 100 Q44 140 48 190" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+    <rect x="48" y="50" width="104" height="22" rx="8" fill="#ff6f87"/>
+    <rect x="44" y="40" width="112" height="16" rx="8" fill="#ff8fa2"/>
+    <path d="M60 40 Q70 22 100 26 Q130 22 140 40" fill="none" stroke="#ffd36e" stroke-width="5" stroke-linecap="round"/>
+    <rect x="66" y="128" width="68" height="40" rx="10" fill="#fffafb" stroke="#4a2340" stroke-opacity=".2" stroke-width="2"/>
+    <text x="100" y="146" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="13" fill="#4a2340">good</text>
+    <text x="100" y="161" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="13" fill="#4a2340">things</text>`;
+  $("count").innerHTML = n ? `<b>${n}</b> good ${n === 1 ? "thing" : "things"} in the jar` : "The jar is waiting for its first good thing";
+}
+
+/* ---- Oggi ---- */
+function renderStickers() {
+  $("stickers").innerHTML = STK_KEYS.map(k => `<button class="stk" data-k="${k}" aria-label="${({cuore:"heart",stella:"star",sole:"sun",fiore:"flower",foglia:"leaf",luna:"moon"})[k]}" aria-pressed="${S.sticker === k}">${STK[k]}</button>`).join("");
+}
+function itemHTML(g) { return `<li class="item"><span class="ic">${STK[g.sticker] || STK.cuore}</span><span class="tx">${esc(g.text)}</span><button class="del" data-del="${g.id}" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }
+function renderToday() {
+  const t = dayKey(), list = S.gioie.filter(g => g.day === t);
+  $("todayList").innerHTML = list.map(itemHTML).join("");
+  $("todayHint").textContent = list.length ? `Today: ${list.length}` : "";
+  const open = S.propositi.filter(p => !p.done);
+  if (open.length) {
+    const p = open[(new Date().getDate()) % open.length];
+    $("wishCard").innerHTML = `<div class="today-wish"><svg viewBox="0 0 24 24"><path fill="#ff6f87" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg><div class="grow"><small class="hint" style="font-weight:700">An intention for you today</small><div style="font-weight:700;font-size:18px">${esc(p.text)}</div></div></div>`;
+  } else {
+    $("wishCard").innerHTML = `<div class="today-wish"><svg viewBox="0 0 24 24"><path fill="#ff6f87" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg><div class="grow"><div style="font-weight:700">Got a kind intention for yourself?</div><button class="btn ghost" data-go="propositi" style="margin-top:8px">Write it down</button></div></div>`;
+  }
+}
+function addGioia() {
+  const text = $("gioiaText").value.trim(); if (!text) { $("gioiaText").focus(); return; }
+  S.gioie.push({id: uid(), text, sticker: S.sticker, day: dayKey(), ts: Date.now()});
+  S.draft = ""; $("gioiaText").value = ""; save();
+  drawJar(true); renderToday(); updateBtn();
+}
+function updateBtn() { $("addGioia").disabled = !$("gioiaText").value.trim(); }
+function remember() {
+  const pool = S.gioie.filter(g => g.day !== dayKey()), src = pool.length ? pool : S.gioie;
+  if (!src.length) { $("memory").innerHTML = `<div class="bubble pop"><small>The jar is still empty</small>Write your first good thing below.</div>`; return; }
+  const g = src[Math.floor(Math.random() * src.length)];
+  $("memory").innerHTML = `<div class="bubble pop"><small>${esc(fmtDay(g.day))}</small>${esc(g.text)}</div>`;
+}
+
+/* ---- Diario ---- */
+function renderDiary() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = S.gioie.filter(g => !q || g.text.toLowerCase().includes(q)).sort((a, b) => b.ts - a.ts);
+  const days = [...new Set(S.gioie.map(g => g.day))];
+  let streak = 0; for (let d = new Date(); days.includes(dayKey(d)); d.setDate(d.getDate()-1)) streak++;
+  $("stats").innerHTML = `<div><b>${S.gioie.length}</b><span>good things</span></div><div><b>${days.length}</b><span>days written</span></div><div><b>${streak}</b><span>in a row</span></div>`;
+  if (!list.length) { $("diary").innerHTML = `<p class="empty">${q ? "No memories with those words." : "All your good things will be here, day by day."}</p>`; return; }
+  const groups = {}; list.forEach(g => (groups[g.day] ||= []).push(g));
+  $("diary").innerHTML = Object.keys(groups).sort().reverse().map(k => `<div class="card day"><h3 style="margin-top:0">${esc(fmtDay(k))}</h3><ul>${groups[k].map(itemHTML).join("")}</ul></div>`).join("");
+}
+
+/* ---- Propositi ---- */
+function wishHTML(p) { return `<li class="item${p.done ? " done" : ""}"><button class="check" role="checkbox" aria-checked="${!!p.done}" data-tick="${p.id}" aria-label="Done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="tx">${esc(p.text)}</span><button class="del" data-delw="${p.id}" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }
+function renderWishes() {
+  const open = S.propositi.filter(p => !p.done), done = S.propositi.filter(p => p.done).sort((a, b) => (b.doneTs||0) - (a.doneTs||0));
+  $("wishList").innerHTML = open.length ? open.map(wishHTML).join("") : `<p class="empty">No intentions for now. That's perfectly fine.</p>`;
+  $("doneList").innerHTML = done.length ? done.map(wishHTML).join("") : `<p class="empty">When you do one, tick the circle.</p>`;
+}
+function addWish() { const t = $("wishText").value.trim(); if (!t) return; S.propositi.unshift({id: uid(), text: t, done: false, ts: Date.now()}); $("wishText").value = ""; save(); renderWishes(); renderToday(); }
+
+/* ---- Annulla ---- */
+let undoFn = null, toastT;
+function toast(msg, undo) { $("toastMsg").textContent = msg; undoFn = undo; $("toastUndo").hidden = !undo; $("toast").hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $("toast").hidden = true, 5000); }
+$("toastUndo").onclick = () => { undoFn?.(); $("toast").hidden = true; };
+
+function renderAll() { drawJar(); renderStickers(); renderToday(); renderDiary(); renderWishes(); }
+
+/* ---- Eventi ---- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button,[data-go]"); if (!b) return;
+  if (b.dataset.k) { S.sticker = b.dataset.k; save(); renderStickers(); }
+  if (b.dataset.del) { const i = S.gioie.findIndex(g => g.id === b.dataset.del); if (i < 0) return; const [g] = S.gioie.splice(i, 1); save(); renderAll(); toast("Taken out of the jar", () => { S.gioie.splice(i, 0, g); save(); renderAll(); }); }
+  if (b.dataset.delw) { const i = S.propositi.findIndex(p => p.id === b.dataset.delw); if (i < 0) return; const [p] = S.propositi.splice(i, 1); save(); renderWishes(); renderToday(); toast("Intention deleted", () => { S.propositi.splice(i, 0, p); save(); renderWishes(); renderToday(); }); }
+  if (b.dataset.tick) { const p = S.propositi.find(p => p.id === b.dataset.tick); p.done = !p.done; p.doneTs = p.done ? Date.now() : 0; save(); renderWishes(); renderToday(); if (p.done) toast("Lovely! One intention done"); }
+  if (b.dataset.go) show(b.dataset.go);
+  if (b.dataset.v) show(b.dataset.v);
+});
+function show(v) {
+  document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.querySelectorAll("nav button").forEach(n => n.dataset.v === v ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"));
+  if (v === "diario") renderDiary();
+  scrollTo(0, 0);
+}
+$("addGioia").onclick = addGioia;
+$("gioiaText").addEventListener("input", () => { S.draft = $("gioiaText").value; save(); updateBtn(); });
+$("addWish").onclick = addWish;
+$("wishText").addEventListener("keydown", e => { if (e.key === "Enter") addWish(); });
+$("search").addEventListener("input", renderDiary);
+$("jar").addEventListener("click", remember);
+$("jar").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); remember(); } });
+
+const openSheet = id => { $(id).hidden = false; }, closeSheet = id => { $(id).hidden = true; };
+$("closeWelcome").onclick = () => { closeSheet("welcome"); S.seenWelcome = true; save(); };
+$("openSettings").onclick = () => openSheet("settings");
+$("closeSettings").onclick = () => closeSheet("settings");
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.hidden = true; }));
+
+/* ---- Backup ---- */
+const backupText = () => JSON.stringify({app: "piccole-gioie", v: 1, data: {gioie: S.gioie, propositi: S.propositi}});
+$("exportBtn").onclick = async () => {
+  const blob = new Blob([backupText()], {type: "application/json"}), name = `little-joys-${dayKey()}.json`;
+  try { const f = new File([blob], name, {type: "application/json"}); if (navigator.canShare?.({files: [f]})) { await navigator.share({files: [f], title: "Little joys"}); $("backupMsg").textContent = "Copy ready."; return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); $("backupMsg").textContent = "Copy saved to your downloads."; } catch (e) { $("backupMsg").textContent = "Couldn't save the file: use “Copy as text”."; }
+};
+$("copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(backupText()); $("backupMsg").textContent = "Copied: paste it into a note or an email to yourself."; } catch (e) { $("backupMsg").textContent = "Couldn't copy from here."; } };
+$("importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()).data; if (!Array.isArray(d?.gioie)) throw 0;
+    const ids = new Set(S.gioie.map(g => g.id)), wid = new Set(S.propositi.map(p => p.id));
+    const g = d.gioie.filter(x => x && typeof x.text === "string" && !ids.has(x.id)), p = (d.propositi || []).filter(x => x && typeof x.text === "string" && !wid.has(x.id));
+    S.gioie = S.gioie.concat(g).sort((a, b) => a.ts - b.ts); S.propositi = S.propositi.concat(p); save(); renderAll();
+    $("backupMsg").textContent = `Restored ${g.length} good things and ${p.length} intentions.`;
+  } catch (err) { $("backupMsg").textContent = "This file doesn't look like a Little joys backup."; }
+  e.target.value = "";
+};
+
+/* ---- Installazione ---- */
+let deferred; addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("installBtn").hidden = false; });
+$("installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("installBtn").hidden = true; };
+try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+
+/* ---- Avvio ---- */
+$("today").textContent = fmtLong(dayKey()).replace(/^./, c => c.toUpperCase());
+$("prompt").textContent = PROMPTS[Math.floor(Date.now() / 864e5) % PROMPTS.length];
+$("letter").textContent = DEDICA;
+$("wTitle").textContent = "Per te, " + NOME;
+$("gioiaText").value = S.draft || "";
+updateBtn(); renderAll();
+if (!S.seenWelcome) openSheet("welcome");
+addEventListener("visibilitychange", () => { if (!document.hidden) { $("today").textContent = fmtLong(dayKey()).replace(/^./, c => c.toUpperCase()); renderToday(); } });
+}
+</script>
+</body>
+</html>
