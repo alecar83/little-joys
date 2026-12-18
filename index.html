@@ -87,6 +87,18 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
 @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .hint{font-size:14px;color:var(--soft)}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photos img,.photos .ph{width:84px;height:84px;object-fit:cover;border-radius:14px;background:var(--bg);display:block;cursor:zoom-in}
+.prev{position:relative}
+.prev button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0}
+.prev button svg{width:14px;height:14px}
+.bubble .photos img{width:100%;height:auto;max-height:280px}
+.photoBtn{display:inline-flex;align-items:center;gap:6px}
+.photoBtn svg{width:20px;height:20px}
+#viewer{position:fixed;inset:0;background:#1a0d17f2;z-index:11;display:grid;place-items:center;padding:16px}
+#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:100%;border-radius:12px}
+#viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px}
 .stats{display:flex;gap:10px;margin:6px 0 0}
 .stats div{flex:1;background:var(--bg);border-radius:16px;padding:10px;text-align:center}
 .stats b{display:block;font-family:"Baloo 2";font-size:26px;color:var(--acc);line-height:1.1}
@@ -111,8 +123,9 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
     <div class="card">
       <h2 id="prompt">What was good today?</h2>
       <textarea id="gioiaText" placeholder="Even the tiniest thing…" aria-label="Today's good thing"></textarea>
+      <div class="photos" id="pending"></div>
       <div class="stickers" id="stickers" role="group" aria-label="Pick a little doodle"></div>
-      <div class="row"><span class="grow hint" id="todayHint"></span><button class="btn" id="addGioia">Pop it in the jar</button></div>
+      <div class="row"><label class="btn ghost photoBtn" for="photoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo</label><input type="file" id="photoIn" accept="image/*" multiple hidden><span class="grow hint" id="todayHint"></span><button class="btn" id="addGioia">Pop it in the jar</button></div>
       <ul id="todayList" style="margin-top:8px"></ul>
     </div>
 
@@ -157,12 +170,14 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
   <p class="hint">iPhone: open this page in Safari, tap Share, then “Add to Home Screen”.<br>Android: in Chrome tap the ⋮ menu, then “Install app” or “Add to Home screen”.</p>
   <p><button class="btn ghost" id="installBtn" hidden>Install on this phone</button></p>
   <h3 style="font-size:20px;margin:14px 0 6px">Backup</h3>
-  <p class="hint">Everything stays on this phone only. Save a copy now and then, so nothing is lost if you change phone.</p>
+  <p class="hint">Everything stays on this phone only. Save a copy now and then (photos included), so nothing is lost if you change phone.</p>
   <div class="row" style="margin-bottom:10px"><button class="btn" id="exportBtn">Save a copy</button><button class="btn ghost" id="copyBtn">Copy as text</button></div>
   <div class="row"><label class="btn ghost" for="importFile" style="display:inline-grid;place-items:center">Restore from a copy</label><input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></div>
   <p class="hint" id="backupMsg" aria-live="polite"></p>
   <button class="btn" id="closeSettings" style="width:100%;margin-top:8px">Close</button>
 </div></div>
+
+<div id="viewer" hidden><img id="viewerImg" alt=""><button class="icon-btn" id="closeViewer" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
@@ -170,7 +185,7 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
 {
 /* ====== Messaggio di benvenuto (in italiano, mostrato solo la prima volta) ====== */
 const NOME = "Mari";
-const DEDICA = "Cara Mari,\n(qui il messaggio di Ale)\n\nAle";
+const DEDICA = "Ciao Mari,\nho sempre problemi coi regali, lo sai. Sia perchè non ho mai soldi per farli sia perchè, anche se li avessi, quello che vorrei poter dare a chi voglio bene è sempre qualcosa di irraggiungibile e inarrivabile. Ma forse adesso la tecnologia ci viene incontro e posso finalmente fare qualcosa per te che sia solo tuo, solo per te e solo da me. E allora eccoci qua! Auguri topo <3";
 /* =============================== */
 
 const KEY = "piccolegioie.v1";
@@ -207,6 +222,27 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 load();
 try { navigator.storage?.persist?.(); } catch (e) {}
 
+/* ---- Foto (IndexedDB) ---- */
+let dbp = null;
+const idb = () => dbp ||= new Promise((res, rej) => { try { const r = indexedDB.open("little-joys", 1); r.onupgradeneeded = () => r.result.createObjectStore("photos"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+const tx = (mode, fn) => idb().then(db => new Promise((res, rej) => { const t = db.transaction("photos", mode), s = t.objectStore("photos"), r = fn(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+const putPhoto = (id, blob) => tx("readwrite", s => s.put(blob, id));
+const getPhoto = id => tx("readonly", s => s.get(id));
+const delPhoto = id => tx("readwrite", s => s.delete(id)).catch(() => {});
+const urls = new Map();
+async function photoURL(id) { if (urls.has(id)) return urls.get(id); const b = await getPhoto(id).catch(() => null); if (!b) return ""; const u = URL.createObjectURL(b); urls.set(id, u); return u; }
+function hydrate() { document.querySelectorAll("img[data-pid]:not([src])").forEach(async img => { const u = await photoURL(img.dataset.pid); if (u) img.src = u; else img.replaceWith(Object.assign(document.createElement("div"), {className: "ph"})); }); }
+new MutationObserver(hydrate).observe(document.body, {childList: true, subtree: true});
+async function shrink(file) {
+  let bmp; try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); } catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  const w = bmp.width, hh = bmp.height, k = Math.min(1, 1600 / Math.max(w, hh)), c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(hh * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+}
+const photosHTML = ids => ids?.length ? `<div class="photos">${ids.map(id => `<img data-pid="${esc(id)}" alt="Photo">`).join("")}</div>` : "";
+let pending = [];
+function renderPending() { $("pending").innerHTML = pending.map(id => `<div class="prev"><img data-pid="${esc(id)}" alt="Photo to add"><button data-unpend="${esc(id)}" aria-label="Remove photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join(""); updateBtn(); }
+
 /* ---- Barattolo ---- */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 const SLOTS = (() => { const r = rng(7), out = []; for (let row = 0; row < 14; row++) for (let i = 0; i < 6; i++) { const y = 212 - row*10.5 - r()*3, w = 64; out.push([100 - w + (i + .25 + (row % 2) * .5) * (2*w/6) + (r()-.5)*10, y, r()]); } return out; })();
@@ -235,11 +271,11 @@ function drawJar(flashLast) {
 function renderStickers() {
   $("stickers").innerHTML = STK_KEYS.map(k => `<button class="stk" data-k="${k}" aria-label="${({cuore:"heart",stella:"star",sole:"sun",fiore:"flower",foglia:"leaf",luna:"moon"})[k]}" aria-pressed="${S.sticker === k}">${STK[k]}</button>`).join("");
 }
-function itemHTML(g) { return `<li class="item"><span class="ic">${STK[g.sticker] || STK.cuore}</span><span class="tx">${esc(g.text)}</span><button class="del" data-del="${g.id}" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }
+function itemHTML(g) { return `<li class="item"><span class="ic">${STK[g.sticker] || STK.cuore}</span><span class="tx">${esc(g.text)}${photosHTML(g.photos)}</span><button class="del" data-del="${g.id}" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }
 function renderToday() {
   const t = dayKey(), list = S.gioie.filter(g => g.day === t);
   $("todayList").innerHTML = list.map(itemHTML).join("");
-  $("todayHint").textContent = list.length ? `Today: ${list.length}` : "";
+  $("todayHint").textContent = "";
   const open = S.propositi.filter(p => !p.done);
   if (open.length) {
     const p = open[(new Date().getDate()) % open.length];
@@ -249,17 +285,18 @@ function renderToday() {
   }
 }
 function addGioia() {
-  const text = $("gioiaText").value.trim(); if (!text) { $("gioiaText").focus(); return; }
-  S.gioie.push({id: uid(), text, sticker: S.sticker, day: dayKey(), ts: Date.now()});
+  const text = $("gioiaText").value.trim(); if (!text && !pending.length) { $("gioiaText").focus(); return; }
+  const g = {id: uid(), text, sticker: S.sticker, day: dayKey(), ts: Date.now()}; if (pending.length) g.photos = pending.slice();
+  S.gioie.push(g); pending = []; S.pending = []; renderPending();
   S.draft = ""; $("gioiaText").value = ""; save();
   drawJar(true); renderToday(); updateBtn();
 }
-function updateBtn() { $("addGioia").disabled = !$("gioiaText").value.trim(); }
+function updateBtn() { $("addGioia").disabled = !$("gioiaText").value.trim() && !pending.length; }
 function remember() {
   const pool = S.gioie.filter(g => g.day !== dayKey()), src = pool.length ? pool : S.gioie;
   if (!src.length) { $("memory").innerHTML = `<div class="bubble pop"><small>The jar is still empty</small>Write your first good thing below.</div>`; return; }
   const g = src[Math.floor(Math.random() * src.length)];
-  $("memory").innerHTML = `<div class="bubble pop"><small>${esc(fmtDay(g.day))}</small>${esc(g.text)}</div>`;
+  $("memory").innerHTML = `<div class="bubble pop"><small>${esc(fmtDay(g.day))}</small>${esc(g.text)}${photosHTML(g.photos)}</div>`;
 }
 
 /* ---- Diario ---- */
@@ -294,7 +331,8 @@ function renderAll() { drawJar(); renderStickers(); renderToday(); renderDiary()
 document.addEventListener("click", e => {
   const b = e.target.closest("button,[data-go]"); if (!b) return;
   if (b.dataset.k) { S.sticker = b.dataset.k; save(); renderStickers(); }
-  if (b.dataset.del) { const i = S.gioie.findIndex(g => g.id === b.dataset.del); if (i < 0) return; const [g] = S.gioie.splice(i, 1); save(); renderAll(); toast("Taken out of the jar", () => { S.gioie.splice(i, 0, g); save(); renderAll(); }); }
+  if (b.dataset.del) { const i = S.gioie.findIndex(g => g.id === b.dataset.del); if (i < 0) return; const [g] = S.gioie.splice(i, 1); save(); renderAll(); let undone = false; toast("Taken out of the jar", () => { undone = true; S.gioie.splice(i, 0, g); save(); renderAll(); }); setTimeout(() => { if (!undone) (g.photos || []).forEach(delPhoto); }, 6000); }
+  if (b.dataset.unpend) { pending = pending.filter(x => x !== b.dataset.unpend); S.pending = pending; save(); delPhoto(b.dataset.unpend); renderPending(); }
   if (b.dataset.delw) { const i = S.propositi.findIndex(p => p.id === b.dataset.delw); if (i < 0) return; const [p] = S.propositi.splice(i, 1); save(); renderWishes(); renderToday(); toast("Intention deleted", () => { S.propositi.splice(i, 0, p); save(); renderWishes(); renderToday(); }); }
   if (b.dataset.tick) { const p = S.propositi.find(p => p.id === b.dataset.tick); p.done = !p.done; p.doneTs = p.done ? Date.now() : 0; save(); renderWishes(); renderToday(); if (p.done) toast("Lovely! One intention done"); }
   if (b.dataset.go) show(b.dataset.go);
@@ -307,6 +345,13 @@ function show(v) {
   scrollTo(0, 0);
 }
 $("addGioia").onclick = addGioia;
+$("photoIn").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  for (const f of files) { try { const blob = await shrink(f), id = "p" + uid(); await putPhoto(id, blob); pending.push(id); } catch (err) { toast("Couldn't add that photo"); } }
+  S.pending = pending; save(); renderPending();
+};
+document.addEventListener("click", e => { const img = e.target.closest("img[data-pid]"); if (img && img.src && !e.target.closest("#viewer")) { $("viewerImg").src = img.src; $("viewer").hidden = false; } });
+$("viewer").onclick = () => { $("viewer").hidden = true; };
 $("gioiaText").addEventListener("input", () => { S.draft = $("gioiaText").value; save(); updateBtn(); });
 $("addWish").onclick = addWish;
 $("wishText").addEventListener("keydown", e => { if (e.key === "Enter") addWish(); });
@@ -321,18 +366,24 @@ $("closeSettings").onclick = () => closeSheet("settings");
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.hidden = true; }));
 
 /* ---- Backup ---- */
-const backupText = () => JSON.stringify({app: "piccole-gioie", v: 1, data: {gioie: S.gioie, propositi: S.propositi}});
+const toDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+async function backupText(withPhotos) {
+  const photos = {};
+  if (withPhotos) for (const g of S.gioie) for (const id of g.photos || []) { const b = await getPhoto(id).catch(() => null); if (b) photos[id] = await toDataURL(b); }
+  return JSON.stringify({app: "piccole-gioie", v: 2, data: {gioie: S.gioie, propositi: S.propositi, photos}});
+}
 $("exportBtn").onclick = async () => {
-  const blob = new Blob([backupText()], {type: "application/json"}), name = `little-joys-${dayKey()}.json`;
+  $("backupMsg").textContent = "Preparing your copy…"; const blob = new Blob([await backupText(true)], {type: "application/json"}), name = `little-joys-${dayKey()}.json`;
   try { const f = new File([blob], name, {type: "application/json"}); if (navigator.canShare?.({files: [f]})) { await navigator.share({files: [f], title: "Little joys"}); $("backupMsg").textContent = "Copy ready."; return; } } catch (e) { if (e.name === "AbortError") return; }
   try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); $("backupMsg").textContent = "Copy saved to your downloads."; } catch (e) { $("backupMsg").textContent = "Couldn't save the file: use “Copy as text”."; }
 };
-$("copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(backupText()); $("backupMsg").textContent = "Copied: paste it into a note or an email to yourself."; } catch (e) { $("backupMsg").textContent = "Couldn't copy from here."; } };
+$("copyBtn").onclick = async () => { try { await navigator.clipboard.writeText(await backupText(false)); $("backupMsg").textContent = "Copied (words only, no photos): paste it into a note or an email to yourself."; } catch (e) { $("backupMsg").textContent = "Couldn't copy from here."; } };
 $("importFile").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()).data; if (!Array.isArray(d?.gioie)) throw 0;
     const ids = new Set(S.gioie.map(g => g.id)), wid = new Set(S.propositi.map(p => p.id));
     const g = d.gioie.filter(x => x && typeof x.text === "string" && !ids.has(x.id)), p = (d.propositi || []).filter(x => x && typeof x.text === "string" && !wid.has(x.id));
+    for (const [id, du] of Object.entries(d.photos || {})) { try { if (typeof du === "string" && du.startsWith("data:image/")) { const [m, b64] = du.split(","), bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); await putPhoto(id, new Blob([arr], {type: m.slice(5).split(";")[0]})); } } catch (err) {} }
     S.gioie = S.gioie.concat(g).sort((a, b) => a.ts - b.ts); S.propositi = S.propositi.concat(p); save(); renderAll();
     $("backupMsg").textContent = `Restored ${g.length} good things and ${p.length} intentions.`;
   } catch (err) { $("backupMsg").textContent = "This file doesn't look like a Little joys backup."; }
@@ -349,7 +400,7 @@ $("today").textContent = fmtLong(dayKey()).replace(/^./, c => c.toUpperCase());
 $("prompt").textContent = PROMPTS[Math.floor(Date.now() / 864e5) % PROMPTS.length];
 $("letter").textContent = DEDICA;
 $("wTitle").textContent = "Per te, " + NOME;
-$("gioiaText").value = S.draft || "";
+$("gioiaText").value = S.draft || ""; pending = Array.isArray(S.pending) ? S.pending : []; renderPending();
 updateBtn(); renderAll();
 if (!S.seenWelcome) openSheet("welcome");
 addEventListener("visibilitychange", () => { if (!document.hidden) { $("today").textContent = fmtLong(dayKey()).replace(/^./, c => c.toUpperCase()); renderToday(); } });
