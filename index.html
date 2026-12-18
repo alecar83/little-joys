@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mari's little joys</title>
 <meta name="claude:search" content="A sweet pastel gratitude journal app for the phone. You write down the good things of the day, which drop into a jar, and keep a list of kind intentions for yourself. Pink and plum colours, rounded cards, a jar illustration that fills up, a diary by day. Also known as a gratitude journal, good-things jar or five-minute journal.">
+<meta property="og:title" content="Un pensierino per te 💝">
+<meta property="og:description" content="Aprimi!">
+<meta property="og:image" content="https://alecar83.github.io/little-joys/og-gift.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://alecar83.github.io/little-joys/">
+<meta property="og:type" content="website">
+<meta name="description" content="Aprimi!">
 <meta name="theme-color" content="#ffe4ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2a1626" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -469,8 +477,8 @@ let skipGift = false; try { skipGift = sessionStorage.getItem("lj.skipGift") ===
 if (!standalone && !skipGift && !S.seenWelcome) {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   const notSafari = ios && /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|WhatsApp/.test(ua);
-  const steps = ios ? [notSafari ? "Apri questo link con <b>Safari</b>" : "", "Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su)", "Scegli <b>Aggiungi alla schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
-    : android ? ["Apri questo link con <b>Chrome</b>", "Tocca il menu <b>⋮</b> in alto a destra", "Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
+  const steps = ios ? [notSafari ? "Apri questo link con <b>Safari</b>" : "Se si è aperto dentro WhatsApp, tocca l'icona di <b>Safari</b> (la bussola) per aprirlo lì", "Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su)", "Scegli <b>Aggiungi alla schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
+    : android ? ["Se si è aperto dentro WhatsApp, tocca <b>⋮</b> e poi <b>Apri in Chrome</b>", "Tocca il menu <b>⋮</b> in alto a destra", "Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
     : ["Apri questo link dal tuo telefono", "Aggiungilo alla schermata Home", "Apri il regalo dall'icona col barattolo"];
   $("giftSteps").innerHTML = steps.filter(Boolean).map(s => `<li>${s}</li>`).join("");
   $("gift").hidden = false;
