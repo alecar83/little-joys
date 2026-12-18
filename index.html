@@ -110,7 +110,8 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
 #gift h1{font-size:32px;max-width:14em}
 #gift p{margin:0;max-width:26em}
 #gift ol{text-align:left;background:var(--card);border-radius:20px;padding:14px 18px 14px 38px;margin:4px 0;max-width:26em;box-shadow:0 3px 0 var(--line)}
-#gift li{margin:4px 0}
+#gift li{margin:8px 0;line-height:1.45}
+#gift .ki{width:22px;height:22px;vertical-align:-5px;margin:0 2px;border-radius:6px}
 .link{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .photos img,.photos .ph{width:84px;height:84px;object-fit:cover;border-radius:14px;background:var(--bg);display:block;cursor:zoom-in}
@@ -195,9 +196,10 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
     <g fill="#fffaf9" opacity=".8"><circle cx="58" cy="120" r="4"/><circle cx="142" cy="140" r="4"/><circle cx="66" cy="160" r="3"/><circle cx="134" cy="108" r="3"/></g>
   </svg>
   <h1>Un pensierino dal tuo amichino senza un eurino</h1>
-  <p>Per scartarlo, mettilo sulla schermata Home del telefono e aprilo da lì.</p>
+  <p>Per scartarlo, mettilo sulla schermata Home del telefono, come un'app. Ci vuole un minuto, ti spiego io:</p>
   <ol id="giftSteps"></ol>
   <button class="btn" id="giftInstall" hidden>Metti il regalo sulla Home</button>
+  <p class="hint">Da lì in poi lo apri sempre dall'icona, come le altre app: questa pagina non ti servirà più.</p>
   <p class="hint" id="giftAfter" hidden>Ora cerca l'icona col barattolo sulla Home e aprila. 💝</p>
   <button class="link" id="giftSkip">Non ci riesco, aprilo qui</button>
 </div>
@@ -476,9 +478,15 @@ let skipGift = false; try { skipGift = sessionStorage.getItem("lj.skipGift") ===
 if (!standalone && !skipGift && !S.seenWelcome) {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   const notSafari = ios && /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|WhatsApp/.test(ua);
-  const steps = ios ? [notSafari ? "Apri questo link con <b>Safari</b>" : "Se si è aperto dentro WhatsApp, tocca l'icona di <b>Safari</b> (la bussola) per aprirlo lì", "Tocca <b>Condividi</b> (il quadrato con la freccia in su; se non lo vedi, è dentro il menu <b>···</b>)", "Scorri e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>", "Apri il regalo dall'icona col barattolo"]
-    : android ? ["Se si è aperto dentro WhatsApp, tocca <b>⋮</b> e poi <b>Apri in Chrome</b>", "Tocca il menu <b>⋮</b> in alto a destra", "Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
-    : ["Apri questo link dal tuo telefono", "Aggiungilo alla schermata Home", "Apri il regalo dall'icona col barattolo"];
+  const steps = ios ? [notSafari ? "Apri questo link con <b>Safari</b>, il browser dell'iPhone" : "",
+      "Tocca il tasto <b>Condividi</b> <svg class='ki' viewBox='0 0 24 24' fill='none' stroke='#007aff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v12M7.5 7.5L12 3l4.5 4.5'/><path d='M8 10H6v10h12V10h-2'/></svg> in basso. Se non lo vedi, tocca prima i tre puntini <b>···</b>",
+      "Scorri la lista e tocca <b>Aggiungi alla schermata Home</b> <svg class='ki' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='4' y='4' width='16' height='16' rx='4'/><path d='M12 8.5v7M8.5 12h7'/></svg>, poi <b>Aggiungi</b> in alto a destra",
+      "Esci da Safari: sulla schermata Home trovi questa icona <img class='ki' src='apple-touch-icon.png' alt=''>. Toccala e scarta il regalo!"]
+    : android ? ["Se il link si è aperto dentro WhatsApp, tocca i tre puntini <svg class='ki' viewBox='0 0 24 24' fill='currentColor'><circle cx='12' cy='5' r='2'/><circle cx='12' cy='12' r='2'/><circle cx='12' cy='19' r='2'/></svg> e poi <b>Apri in Chrome</b>",
+      "In Chrome tocca i tre puntini <svg class='ki' viewBox='0 0 24 24' fill='currentColor'><circle cx='12' cy='5' r='2'/><circle cx='12' cy='12' r='2'/><circle cx='12' cy='19' r='2'/></svg> in alto a destra",
+      "Tocca <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>) e conferma",
+      "Sulla schermata Home trovi questa icona <img class='ki' src='apple-touch-icon.png' alt=''>. Toccala e scarta il regalo!"]
+    : ["Apri questo link dal telefono", "Aggiungilo alla schermata Home", "Apri il regalo dall'icona <img class='ki' src='apple-touch-icon.png' alt=''>"];
   $("giftSteps").innerHTML = steps.filter(Boolean).map(s => `<li>${s}</li>`).join("");
   $("gift").hidden = false; document.title = "Un pensierino per te";
   addEventListener("beforeinstallprompt", () => { $("giftInstall").hidden = false; });
