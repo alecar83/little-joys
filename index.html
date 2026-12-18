@@ -481,7 +481,7 @@ if (!standalone && !skipGift && !S.seenWelcome) {
     : android ? ["Se si è aperto dentro WhatsApp, tocca <b>⋮</b> e poi <b>Apri in Chrome</b>", "Tocca il menu <b>⋮</b> in alto a destra", "Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>", "Apri il regalo dall'icona col barattolo"]
     : ["Apri questo link dal tuo telefono", "Aggiungilo alla schermata Home", "Apri il regalo dall'icona col barattolo"];
   $("giftSteps").innerHTML = steps.filter(Boolean).map(s => `<li>${s}</li>`).join("");
-  $("gift").hidden = false;
+  $("gift").hidden = false; document.title = "Un pensierino per te";
   addEventListener("beforeinstallprompt", () => { $("giftInstall").hidden = false; });
   $("giftInstall").onclick = async () => { if (!deferred) return; deferred.prompt(); const c = await deferred.userChoice; deferred = null; $("giftInstall").hidden = true; if (c.outcome === "accepted") $("giftAfter").hidden = false; };
   $("giftSkip").onclick = () => { try { sessionStorage.setItem("lj.skipGift", "1"); } catch (e) {} $("gift").hidden = true; openSheet("welcome"); };
