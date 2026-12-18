@@ -33,8 +33,14 @@ header h1{font-size:34px;flex:1}
 .date{color:var(--soft);font-weight:600;margin:0 0 4px}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 2px 0 var(--line)}
 .icon-btn svg{width:22px;height:22px}
-.hero{display:grid;place-items:center;position:relative;margin:4px 0 8px}
-#jar{width:min(62vw,250px);height:auto;cursor:pointer;transition:transform .25s}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 8px}
+#jar{width:100%;max-width:250px;justify-self:center;height:auto;cursor:pointer;transition:transform .25s}
+.wishBox{border:0;background:var(--card);border-radius:24px;padding:14px 12px;box-shadow:0 3px 0 var(--line);text-align:center;display:grid;justify-items:center;gap:6px;width:100%}
+.wishBox h3{font-size:18px}
+.ring{width:96px;height:96px}
+.ring text{font-family:"Baloo 2",sans-serif;font-weight:700;fill:var(--ink)}
+.wishBox .next{font-size:14px;line-height:1.3;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wishBox .go{color:var(--acc);font-weight:800;font-size:14px}
 #jar:active{transform:scale(.97) rotate(-2deg)}
 .count{text-align:center;font-weight:700;color:var(--soft);margin:0}
 .count b{font-family:"Baloo 2";font-size:22px;color:var(--acc)}
@@ -116,6 +122,7 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
   <section class="view" id="v-oggi">
     <div class="hero">
       <svg id="jar" viewBox="0 0 200 240" role="button" tabindex="0" aria-label="The jar of little joys: tap to pick out a memory"></svg>
+      <button class="wishBox" data-go="propositi" id="wishBox" aria-label="Open your intentions"></button>
     </div>
     <p class="count" id="count"></p>
     <div id="memory" aria-live="polite"></div>
@@ -129,17 +136,8 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
       <ul id="todayList" style="margin-top:8px"></ul>
     </div>
 
-    <div class="card" id="wishCard"></div>
   </section>
 
-  <section class="view" id="v-diario" hidden>
-    <div class="card">
-      <h2>Your good things diary</h2>
-      <input type="search" id="search" placeholder="Search your memories…" aria-label="Search the diary">
-      <div class="stats" id="stats"></div>
-    </div>
-    <div id="diary"></div>
-  </section>
 
   <section class="view" id="v-propositi" hidden>
     <div class="card">
@@ -150,12 +148,21 @@ nav button[aria-current=page]{background:var(--card);color:var(--acc)}
     <div class="card"><h2 style="font-size:20px">Whenever I can</h2><ul id="wishList"></ul></div>
     <div class="card"><h2 style="font-size:20px">Done, well done me!</h2><ul id="doneList"></ul></div>
   </section>
+
+  <section class="view" id="v-diario" hidden>
+    <div class="card">
+      <h2>Your good things diary</h2>
+      <input type="search" id="search" placeholder="Search your memories…" aria-label="Search the diary">
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="diary"></div>
+  </section>
 </div>
 
 <nav aria-label="Sections">
   <button data-v="oggi" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Today</button>
-  <button data-v="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M5 17.5a3 3 0 0 1 3-3h11M9 7.5h6"/></svg>Diary</button>
   <button data-v="propositi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Intentions</button>
+  <button data-v="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h11a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M5 17.5a3 3 0 0 1 3-3h11M9 7.5h6"/></svg>Diary</button>
 </nav>
 
 <div class="sheet" id="welcome" hidden><div role="dialog" aria-modal="true" aria-labelledby="wTitle">
@@ -276,13 +283,16 @@ function renderToday() {
   const t = dayKey(), list = S.gioie.filter(g => g.day === t);
   $("todayList").innerHTML = list.map(itemHTML).join("");
   $("todayHint").textContent = "";
-  const open = S.propositi.filter(p => !p.done);
-  if (open.length) {
-    const p = open[(new Date().getDate()) % open.length];
-    $("wishCard").innerHTML = `<div class="today-wish"><svg viewBox="0 0 24 24"><path fill="#ff6f87" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg><div class="grow"><small class="hint" style="font-weight:700">An intention for you today</small><div style="font-weight:700;font-size:18px">${esc(p.text)}</div></div></div>`;
-  } else {
-    $("wishCard").innerHTML = `<div class="today-wish"><svg viewBox="0 0 24 24"><path fill="#ff6f87" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg><div class="grow"><div style="font-weight:700">Got a kind intention for yourself?</div><button class="btn ghost" data-go="propositi" style="margin-top:8px">Write it down</button></div></div>`;
-  }
+  const open = S.propositi.filter(p => !p.done), done = S.propositi.length - open.length, tot = S.propositi.length;
+  const C = 2 * Math.PI * 40, frac = tot ? done / tot : 0;
+  const next = open.length ? open[(new Date().getDate()) % open.length] : null;
+  $("wishBox").innerHTML = `<h3>My intentions</h3>
+    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="11"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--acc)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"${frac ? "" : ' opacity="0"'}/>
+    ${tot ? `<text x="50" y="50" text-anchor="middle" font-size="26">${done}/${tot}</text><text x="50" y="68" text-anchor="middle" font-size="12" style="fill:var(--soft)">done</text>` : `<path transform="translate(32 33) scale(1.5)" fill="var(--acc)" d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/>`}</svg>
+    <span class="next">${next ? "Next: " + esc(next.text) : tot ? "All done, well done you!" : "Something kind to do for yourself?"}</span>
+    <span class="go">${tot ? "Open" : "Add one"} →</span>`;
+  $("wishBox").setAttribute("aria-label", tot ? `My intentions: ${done} of ${tot} done. Open` : "Add an intention");
 }
 function addGioia() {
   const text = $("gioiaText").value.trim(); if (!text && !pending.length) { $("gioiaText").focus(); return; }
